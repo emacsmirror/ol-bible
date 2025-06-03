@@ -102,8 +102,8 @@ Available options are:
    `ol-bible-http-provider' (which see).
  - A custom function which takes an `ol-bible-reference' struct."
   :group 'ol-bible
-  :type '(choice (const :tag "Bible Mode" 'bible-mode) ;bible-open
-                 (const :tag "Link" 'link)
+  :type '(choice (const :tag "Bible Mode" bible-mode) ;bible-open
+                 (const :tag "Link" link)
                  (function :tag "Custom Function")))
 
 
