@@ -448,7 +448,15 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
                                    :end-chapter (ol-bible-reference-end-chapter reference)
                                    :end-verse (ol-bible-reference-end-verse reference))))
                (url-encode-url (ol-bible-format-reference new-reference)))))
-    (`bible-hub)                        ;TODO
+    (`bible-hub
+     (if-let* ((version (ol-bible-reference-version reference)))
+         (format "https://biblehub.com/%s/%s/%d.htm"
+                 (downcase version)
+                 (downcase (ol-bible-reference-book reference))
+                 (or (ol-bible-reference-start-chapter reference) 1))
+       (format "https://biblehub.com/%s/%d.htm"
+               (downcase (ol-bible-reference-book reference))
+               (or (ol-bible-reference-start-chapter reference) 1))))
     (`biblica)                          ;TODO
     (`(functionp ,ol-bible-http-provider)
      (funcall ol-bible-http-provider reference))))
