@@ -278,6 +278,72 @@ This data includes the Deuterocanon and Apocrypha, and is based on ESV-
   end-verse
   version)
 
+(defconst ol-bible-reference-regexp
+  (rx (group-n 1 (+ alpha))
+      (? (and ?/ (or (and (group-n 2 (+ digit))
+                          ?:
+                          (group-n 3 (+ digit))
+                          (? ?-
+                             (group-n 4 (+ digit))
+                             ?:
+                             (group-n 5 (+ digit))))
+                     (and (group-n 2 (+ digit))
+                          (? ?-
+                             (group-n 4 (+ digit)))))))
+      (? ?/ (group-n 6 (* (or alpha digit)))))
+  "Regular expression for Bible references.
+
+A canonical passage is referenced using the following syntax.
+
+`BOOK/STARTCHAP:STARTVERSE-ENDCHAP:ENDVERSE/VERSION'
+
+It is possible to omit specific chapter/verse references, or version
+information.  For example, the following are valid.
+
+ - Genesis/1:1-3:16/NRSV
+ - Genesis/1:1-3:16
+ - Genesis/1:1
+ - Genesis/1:1/NRSV
+ - Genesis/1-3
+ - Genesis/1-3/NRSV
+
+Group numbers are assigned as follows:
+
+ - Group 1 is the Book
+ - Group 2 is the Start Chapter
+ - Group 3 is the Start Verse
+ - Group 4 is the End Chapter
+ - Group 5 is the End Verse
+ - Group 6 is the Version")
+
+(defun ol-bible-parse (path)
+  "Convert PATH into a bible reference object."
+  (save-match-data
+    (when (string-match ol-bible-reference-regexp path)
+      (let ((book (match-string-no-properties 1 path))
+            (start-chapter (when (stringp (match-string-no-properties 2 path))
+                             (string-to-number (match-string-no-properties 2 path))))
+            (start-verse (when (stringp (match-string-no-properties 3 path))
+                           (string-to-number (match-string-no-properties 3 path))))
+            (end-chapter (when (stringp (match-string-no-properties 4 path))
+                           (string-to-number (match-string-no-properties 4 path))))
+            (end-verse (when (stringp (match-string-no-properties 5 path))
+                         (string-to-number (match-string-no-properties 5 path))))
+            (version (match-string-no-properties 6 path)))
+        (if (not (cl-member book
+                            (append (mapcar #'car ol-bible-books-chapters-verses)
+                                    (mapcar #'car ol-bible-abbreviations))
+                            :test #'string=))
+            (error "The path `%s' is invalid: `%s' is not a known book" path book)
+          (when-let* ((new-book (alist-get book ol-bible-abbreviations nil nil #'string=)))
+            (setf book new-book)))
+        ;; TODO: Validate Chapter/Verse data
+        (make-ol-bible-reference :book book
+                                 :start-chapter start-chapter
+                                 :start-verse start-verse
+                                 :end-chapter end-chapter
+                                 :end-verse end-verse
+                                 :version version)))))
 
 ;;; Open
 
