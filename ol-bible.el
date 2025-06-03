@@ -90,7 +90,7 @@ Available options are:
                  (const :tag "Bible Hub" bible-hub)
                  (const :tag "Biblica" biblica)
                  (function :tag "Custom URL Function")))
-o
+
 (defcustom ol-bible-viewer (cond
                             ((featurep 'bible-mode) 'bible-mode)
                             ((featurep 'bible-gateway) 'bible-gateway)
