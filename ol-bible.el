@@ -5,6 +5,7 @@
 ;; Author: Samuel W. Flint <me@samuelwflint.com>
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/uncolored-themes
+;; Package-Requires: ((emacs "27.1"))
 ;; Version: 0.0.1
 ;; Keywords: convenience, outlines
 
