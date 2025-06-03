@@ -476,6 +476,33 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
               (format "~(%s)" version)
             "")))
 
+(defun ol-bible-export (path description backend _)
+  "Export Bible link PATH, given DESCRIPTION to BACKEND."
+  (let* ((reference (ol-bible-parse path))
+         (description (or description
+                          (ol-bible-format-reference reference))))
+    (pcase backend
+      (`html (format "<a target=\"_blank\" href=\"%s\">%s</a>"
+                     (ol-bible--to-link reference)
+                     description))
+      (`latex
+       (pcase ol-bible-latex-export-type
+         (`bibleref
+          (ol-bible--bibleref reference))
+         (`bibleref-in-link
+          (format "\\href{%s}{%s}"
+                  (ol-bible--to-link reference)
+                  (ol-bible--bibleref reference)))
+         (`link (format "\\href{%s}{%s}"
+                        (ol-bible--to-link reference)
+                        description))
+         (`text description)))
+      (`texinfo (format "@uref{%s,%s}"
+                        (ol-bible--to-link reference)
+                        description))
+      (`ascii description)
+      (_ description))))
+
 
 ;;; Completion
 
