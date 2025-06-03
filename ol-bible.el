@@ -270,7 +270,7 @@ This data includes the Deuterocanon and Apocrypha, and is based on ESV-
 ;;; Parse/Format References
 
 (cl-defstruct ol-bible-reference
-  ""
+  "TODO"
   book
   start-chapter
   start-verse
