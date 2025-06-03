@@ -410,6 +410,24 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 
 ;;; Export
 
+(defun ol-bible--bibleref (reference)
+  "Generate a bibleref compatible version of REFERENCE for LaTeX export."
+  (format "{\\bibleverse{%s}%s}%s"
+          (ol-bible-reference-book reference)
+          (let ((start-chapter (ol-bible-reference-start-chapter reference))
+                (start-verse (ol-bible-reference-start-verse reference))
+                (end-chapter (ol-bible-reference-end-chapter reference))
+                (end-verse (ol-bible-reference-end-verse reference)))
+            (cond
+             (end-verse (format "(%d:%d)-(%d:%d)" start-chapter start-verse end-chapter end-verse))
+             (end-chapter (format "(%d-%d:)" start-chapter end-chapter))
+             (start-verse (format "(%d:%d)" start-chapter start-verse))
+             (start-chapter (format "(%d:)" start-chapter))
+             (t "")))
+          (if-let*  ((version (ol-bible-reference-version reference)))
+              (format "~(%s)" version)
+            "")))
+
 
 ;;; Completion
 
