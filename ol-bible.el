@@ -344,6 +344,66 @@ Group numbers are assigned as follows:
                                  :end-chapter end-chapter
                                  :end-verse end-verse
                                  :version version)))))
+
+(defun ol-bible-format-reference (reference &optional as-link)
+  "Format REFERENCE.  Optionally AS-LINK.
+
+When AS-LINK is non-nil, produce an un-abbreviated human description."
+  (if as-link
+      (format "%s%s%s"
+              (ol-bible-reference-book reference)
+              (let ((start-chapter (ol-bible-reference-start-chapter reference))
+                    (start-verse (ol-bible-reference-start-verse reference))
+                    (end-chapter (ol-bible-reference-end-chapter reference))
+                    (end-verse (ol-bible-reference-end-verse reference)))
+                (cond
+                 (end-verse (format "/%d:%d-%d:%d" start-chapter start-verse end-chapter end-verse))
+                 (end-chapter (format "/%d-%d" start-chapter end-chapter))
+                 (start-verse (format "/%d:%d" start-chapter start-verse))
+                 (start-chapter (format "/%d" start-chapter))
+                 (t "")))
+              (if-let* ((version (ol-bible-reference-version reference)))
+                  (format "/%s" version)
+                ""))
+    (format (format "%s%%s%%s" (nth 0 ol-bible-description-format))
+            (ol-bible-reference-book reference)
+            (let ((start-chapter (ol-bible-reference-start-chapter reference))
+                  (start-verse (ol-bible-reference-start-verse reference))
+                  (end-chapter (ol-bible-reference-end-chapter reference))
+                  (end-verse (ol-bible-reference-end-verse reference)))
+              (cond
+               (end-verse (format (format " %s%s%s%s%s%s%s"
+                                          (nth 1 ol-bible-description-format)
+                                          (nth 2 ol-bible-description-format)
+                                          (nth 3 ol-bible-description-format)
+                                          (nth 4 ol-bible-description-format)
+                                          (nth 1 ol-bible-description-format)
+                                          (nth 2 ol-bible-description-format)
+                                          (nth 3 ol-bible-description-format))
+                                  start-chapter
+                                  start-verse
+                                  end-chapter
+                                  end-verse))
+               (end-chapter (format (format " %s%s%s"
+                                            (nth 1 ol-bible-description-format)
+                                            (nth 4 ol-bible-description-format)
+                                            (nth 1 ol-bible-description-format))
+                                    start-chapter
+                                    end-chapter))
+               (start-verse (format (format " %s%s%s"
+                                            (nth 1 ol-bible-description-format)
+                                            (nth 2 ol-bible-description-format)
+                                            (nth 3 ol-bible-description-format))
+                                    start-chapter
+                                    start-verse))
+               (start-chapter (format (format " %s"
+                                              (nth 1 ol-bible-description-format))
+                                      start-chapter))
+               (t "")))
+            (if-let ((version (ol-bible-reference-version reference)))
+                (format " (%s)" version)
+              ""))))
+
 
 ;;; Open
 
