@@ -93,7 +93,6 @@ Available options are:
 
 (defcustom ol-bible-viewer (cond
                             ((featurep 'bible-mode) 'bible-mode)
-                            ((featurep 'bible-gateway) 'bible-gateway)
                             (t 'link))
   "What method should be used to view linked scripture.
 
@@ -106,7 +105,6 @@ Available options are:
  - A custom function which takes an `ol-bible-reference' struct."
   :group 'ol-bible
   :type '(choice (const :tag "Bible Mode" 'bible-mode) ;bible-open
-                 (const :tag "Bible Gateway" 'bible-gateway)
                  (const :tag "Link" 'link)
                  (function :tag "Custom Function")))
 
@@ -406,6 +404,22 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 
 
 ;;; Open
+
+(defvar bible-mode-book-chapters)
+(declare-function 'bible-mode--get-book-global-chapter "bible-mode.el")
+(declare-function 'bible-open "bible-mode.el")
+
+(defun ol-bible-open (bible-ref _)
+  "Open BIBLE-REF at point, using `ol-bible-viewer' settings."
+  (let ((reference (ol-bible-parse bible-ref)))
+    (pcase ol-bible-viewer
+      ('bible-mode
+       (let* ((chapter-data (assoc (ol-bible-reference-book reference) bible-mode-book-chapters))
+              (book-chapter (bible-mode--get-book-global-chapter (nth 0 chapter-data)))
+              (chapter (if book-chapter (ol-bible-reference-start-chapter reference))))
+         (bible-open (+ book-chapter chapter) (or (ol-bible-reference-start-verse reference) 1))))
+      ('link (browse-url (ol-bible--to-link reference)))
+      (`(functionp ,ol-bible-viewer) (funcall ol-bible-viewer reference)))))
 
 
 ;;; Export
