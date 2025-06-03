@@ -82,13 +82,11 @@ Available options are:
  - `biblegateway'
  - `bible-dot-com'
  - `bible-hub'
- - `biblica'
  - A custom function which takes an `ol-bible-reference' struct."
   :group 'ol-bible
   :type '(choice (const :tag "BibleGateway" biblegateway)
                  (const :tag "Bible.Com" bible-dot-com)
                  (const :tag "Bible Hub" bible-hub)
-                 (const :tag "Biblica" biblica)
                  (function :tag "Custom URL Function")))
 
 (defcustom ol-bible-viewer (cond
@@ -457,7 +455,6 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
        (format "https://biblehub.com/%s/%d.htm"
                (downcase (ol-bible-reference-book reference))
                (or (ol-bible-reference-start-chapter reference) 1))))
-    (`biblica)                          ;TODO
     (`(functionp ,ol-bible-http-provider)
      (funcall ol-bible-http-provider reference))))
 
