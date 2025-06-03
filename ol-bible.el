@@ -548,6 +548,12 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 
 ;;; Define Link
 
+(org-link-set-parameters "bible"
+                         :follow #'ol-bible-open
+                         :export #'ol-bible-export
+                         :complete #'ol-bible-complete)
+
+
 (provide 'ol-bible)
 
 ;;; ol-bible.el ends here
