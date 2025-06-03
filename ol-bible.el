@@ -290,7 +290,7 @@ This data includes the Deuterocanon and Apocrypha, and is based on ESV-
                      (and (group-n 2 (+ digit))
                           (? ?-
                              (group-n 4 (+ digit)))))))
-      (? ?/ (group-n 6 (* (or alpha digit)))))
+      (? (and ?/ (group-n 6 (+ (or alpha digit))))))
   "Regular expression for Bible references.
 
 A canonical passage is referenced using the following syntax.
