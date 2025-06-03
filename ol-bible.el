@@ -506,6 +506,45 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 
 ;;; Completion
 
+(defun ol-bible--read-number-in-range (prompt min max)
+  "Read number between (inclusive) MIN and MAX, with PROMPT."
+  (let* ((err-prompt (format "%s (*%s-%s*, -1 for none): " prompt min max))
+         (prompt (format "%s (%s-%s, -1 for none): " prompt min max))
+         (number (read-number prompt)))
+    (while (and (not (<= min number max))
+                (not (= number -1)))
+      (setf number (read-number err-prompt)))
+    (if (= -1 number)
+        nil
+      number)))
+
+(defun ol-bible-complete (&optional _)
+  "Complete a Bible passage for insertion."
+  (let* ((book (completing-read "Book: " (mapcar #'car ol-bible-books-chapters-verses)))
+         (book-data (alist-get book ol-bible-books-chapters-verses nil nil #'string=))
+         (start-chapter (ol-bible--read-number-in-range "Start Chapter" 1 (length book-data)))
+         (start-verse (and start-chapter
+                           (ol-bible--read-number-in-range "Start Verse" 1 (nth (1- start-chapter) book-data))))
+         (end-chapter (and start-chapter
+                           (ol-bible--read-number-in-range "End Chapter" start-chapter (length book-data))))
+         (end-verse (and end-chapter
+                         (if (= end-chapter start-chapter)
+                             (ol-bible--read-number-in-range "End Verse" (1+ start-verse) (nth (1- start-chapter) book-data))
+                           (ol-bible--read-number-in-range "End Verse" 1 (nth (1- end-chapter) book-data)))))
+         (version (let ((read-in-string (read-string "Version: ")))
+                    (if (string-empty-p read-in-string)
+                        nil
+                      read-in-string))))
+    (format "bible:%s"
+            (ol-bible-format-reference
+             (make-ol-bible-reference :book book
+                                      :start-chapter start-chapter
+                                      :start-verse start-verse
+                                      :end-chapter end-chapter
+                                      :end-verse end-verse
+                                      :version version)
+             t))))
+
 
 ;;; Define Link
 
