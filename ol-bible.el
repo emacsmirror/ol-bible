@@ -424,6 +424,27 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 
 ;;; Export
 
+(defun ol-bible--to-link (reference)
+  "Convert REFERENCE to HTTP link using `ol-bible-http-provider'."
+  (pcase ol-bible-http-provider
+    (`biblegateway
+     (format "https://www.biblegateway.com/passage/?search=%s%s"
+             (let ((new-reference (make-ol-bible-reference
+                                   :book (ol-bible-reference-book reference)
+                                   :start-chapter (ol-bible-reference-start-chapter reference)
+                                   :start-verse (ol-bible-reference-start-verse reference)
+                                   :end-chapter (ol-bible-reference-end-chapter reference)
+                                   :end-verse (ol-bible-reference-end-verse reference))))
+               (url-encode-url (ol-bible-format-reference new-reference)))
+             (if-let* ((version (ol-bible-reference-version reference)))
+                 (format "&version=%s" (url-encode-url version))
+               "")))
+    (`bible-dot-com)                    ;TODO
+    (`bible-hub)                        ;TODO
+    (`biblica)                          ;TODO
+    (`(functionp ,ol-bible-http-provider)
+     (funcall ol-bible-http-provider reference))))
+
 (defun ol-bible--bibleref (reference)
   "Generate a bibleref compatible version of REFERENCE for LaTeX export."
   (format "{\\bibleverse{%s}%s}%s"
