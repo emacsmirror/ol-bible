@@ -547,12 +547,27 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
              t))))
 
 
+;;; Preview
+
+(defun ol-bible-preview (overlay path _node)
+  "Preview link specified by PATH using OVERLAY.
+
+PATH is parsed as normal (using `ol-bible-parse'), and the formatting is
+done through `ol-bible-format-reference', which see."
+  (when-let* ((reference (condition-case-unless-debug _err
+                             (ol-bible-parse path)
+                           (t nil)))
+              (preview (ol-bible-format-reference reference)))
+    (overlay-put overlay 'display preview)))
+
+
 ;;; Define Link
 
 (org-link-set-parameters "bible"
                          :follow #'ol-bible-open
                          :export #'ol-bible-export
-                         :complete #'ol-bible-complete)
+                         :complete #'ol-bible-complete
+                         :preview #'ol-bible-preview)
 
 
 (provide 'ol-bible)
