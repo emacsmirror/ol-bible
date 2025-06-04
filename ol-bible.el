@@ -334,7 +334,24 @@ Group numbers are assigned as follows:
             (user-error "Book is invalid: `%s' is not a known book" book)
           (when-let* ((new-book (alist-get book ol-bible-abbreviations nil nil #'string=)))
             (setf book new-book)))
-        ;; TODO: Validate Chapter/Verse data
+        (when (and end-chapter (> start-chapter end-chapter))
+          (user-error "Chapter range is invalid: start %d comes after end %d" start-chapter end-chapter))
+        (when-let* ((verse start-verse)
+                    (book-data (alist-get book ol-bible-books-chapters-verses nil nil #'string=))
+                    (max-verses (nth (1- start-chapter) book-data))
+                    (test (not (<= 1 start-verse max-verses))))
+          (ignore test)
+          (user-error "Start verse (%s) is invalid: Chapter %d of %s only has %s verses" start-verse start-chapter book max-verses))
+        (when-let* ((verse end-verse)
+                    (book-data (alist-get book ol-bible-books-chapters-verses nil nil #'string=))
+                    (max-verses (nth (1- end-chapter) book-data))
+                    (test (not (<= 1 end-verse max-verses))))
+          (ignore test)
+          (user-error "End verse (%s) is invalid: Chapter %d of %s only has %s verses" end-verse start-chapter book max-verses))
+        (when (and end-verse
+                   (= start-chapter end-chapter)
+                   (> start-verse end-verse))
+          (user-error "Verse range is invalid: Start verse %d comes after %d" start-verse end-verse))
         (make-ol-bible-reference :book book
                                  :start-chapter start-chapter
                                  :start-verse start-verse
