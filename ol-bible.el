@@ -331,7 +331,7 @@ Group numbers are assigned as follows:
                             (append (mapcar #'car ol-bible-books-chapters-verses)
                                     (mapcar #'car ol-bible-abbreviations))
                             :test #'string=))
-            (error "The path `%s' is invalid: `%s' is not a known book" path book)
+            (user-error "Book is invalid: `%s' is not a known book" book)
           (when-let* ((new-book (alist-get book ol-bible-abbreviations nil nil #'string=)))
             (setf book new-book)))
         ;; TODO: Validate Chapter/Verse data
