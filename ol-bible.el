@@ -575,7 +575,8 @@ done through `ol-bible-format-reference', which see."
                              (ol-bible-parse path)
                            (t nil)))
               (preview (ol-bible-format-reference reference)))
-    (overlay-put overlay 'display preview)))
+    (overlay-put overlay 'display preview)
+    preview))
 
 
 ;;; Define Link
