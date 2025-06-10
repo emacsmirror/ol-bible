@@ -98,7 +98,6 @@ Available options are:
 Available options are:
 
  - `bible-mode' which uses the `bible-mode' package.
- - `bible-gateway' which uses the `bible-gateway' package.
  - `link' which will use `browse-url' and your preferred
    `ol-bible-http-provider' (which see).
  - A custom function which takes an `ol-bible-reference' struct."
@@ -586,7 +585,6 @@ done through `ol-bible-format-reference', which see."
                          :export #'ol-bible-export
                          :complete #'ol-bible-complete
                          :preview #'ol-bible-preview)
-
 
 (provide 'ol-bible)
 
