@@ -48,7 +48,7 @@ separator (default \":\"), cdr should be the range separator (default
   :type '(cons (string :tag "Verse Separator")
                (string :tag "Range Separator")))
 
-(defcustom ol-bible-latex-export-type 'bibleref
+(defcustom ol-bible-latex-export-type 'bibleref-in-link
   "Format to export links to in LaTeX.
 
 Available options are:
