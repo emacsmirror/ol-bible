@@ -258,7 +258,32 @@ This data includes the Deuterocanon and Apocrypha, and is based on ESV-
 ;;; Parse/Format References
 
 (cl-defstruct ol-bible-reference
-  "TODO"
+  "This structure keeps a Bible reference.
+
+It includes the following fields:
+
+ - `book', a string name in full expansion, naming the book referenced.
+   This should be a value from the car of
+   `ol-bible-books-chapters-verses'.
+
+ - `start-chapter', `end-chapter' the start and end chapter,
+   respectively.
+
+ - `start-verse', `end-verse' the start and end verses, respectively.
+
+ - `version' the version referenced, this may be nil at any time.
+
+Only `book' is required to be non-nil.  The following patterns of
+nullity are considered acceptable:
+
+ - `start-chapter', `start-verse', `end-chapter', `end-verse' (a
+   reference only to the book)
+
+ - `start-verse',`end-verse' (a reference from `start-chapter' to
+   `end-chapter')
+
+ - `end-chapter', `end-verse' (a reference to
+   `start-chapter':`start-verse')"
   book
   start-chapter
   start-verse
