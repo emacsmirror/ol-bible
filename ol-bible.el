@@ -38,22 +38,14 @@
   :group 'org
   :group 'org-link)
 
-(defcustom ol-bible-description-format (list "%s" "%d" ":" "%d" "--")
+(defcustom ol-bible-description-format (cons ":" "--")
   "Tokens for reference generation.
 
-This should be a list of the following:
-
- - A format code for the book.
- - A format code for the chapter.
- - The preferred verse separator (default :).
- - The format code for the verse.
- - The range separator (default --)."
+Cons cell of verse and range separators.  Car should be the verse
+separator (default \":\"), cdr should be the range separator (default
+\"--\")."
   :group 'ol-bible
-  :type '(list :tag "Formatted"
-               (string :tag "Book")
-               (string :tag "Chapter")
-               (string :tag "Verse Separator")
-               (string :tag "Verse")
+  :type '(cons (string :tag "Verse Separator")
                (string :tag "Range Separator")))
 
 (defcustom ol-bible-latex-export-type 'bibleref
@@ -378,40 +370,31 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
               (if-let* ((version (ol-bible-reference-version reference)))
                   (format "/%s" version)
                 ""))
-    (format (format "%s%%s%%s" (nth 0 ol-bible-description-format))
+    (format "%s%s%s"
             (ol-bible-reference-book reference)
             (let ((start-chapter (ol-bible-reference-start-chapter reference))
                   (start-verse (ol-bible-reference-start-verse reference))
                   (end-chapter (ol-bible-reference-end-chapter reference))
                   (end-verse (ol-bible-reference-end-verse reference)))
               (cond
-               (end-verse (format (format " %s%s%s%s%s%s%s"
-                                          (nth 1 ol-bible-description-format)
-                                          (nth 2 ol-bible-description-format)
-                                          (nth 3 ol-bible-description-format)
-                                          (nth 4 ol-bible-description-format)
-                                          (nth 1 ol-bible-description-format)
-                                          (nth 2 ol-bible-description-format)
-                                          (nth 3 ol-bible-description-format))
-                                  start-chapter
-                                  start-verse
-                                  end-chapter
-                                  end-verse))
-               (end-chapter (format (format " %s%s%s"
-                                            (nth 1 ol-bible-description-format)
-                                            (nth 4 ol-bible-description-format)
-                                            (nth 1 ol-bible-description-format))
+               (end-verse
+                (format " %d%s%d%s%d%s%d"
+                        start-chapter
+                        (car ol-bible-description-format)
+                        start-verse
+                        (cdr ol-bible-description-format)
+                        end-chapter
+                        (car ol-bible-description-format)
+                        end-verse))
+               (end-chapter (format " %d%s%d"
                                     start-chapter
+                                    (cdr ol-bible-description-format)
                                     end-chapter))
-               (start-verse (format (format " %s%s%s"
-                                            (nth 1 ol-bible-description-format)
-                                            (nth 2 ol-bible-description-format)
-                                            (nth 3 ol-bible-description-format))
+               (start-verse (format " %d%s%d"
                                     start-chapter
+                                    (car ol-bible-description-format)
                                     start-verse))
-               (start-chapter (format (format " %s"
-                                              (nth 1 ol-bible-description-format))
-                                      start-chapter))
+               (start-chapter (format " %d" start-chapter))
                (t "")))
             (if-let ((version (ol-bible-reference-version reference)))
                 (format " (%s)" version)
