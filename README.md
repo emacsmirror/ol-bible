@@ -34,6 +34,7 @@ The following are examples of valid links:
     - `biblegateway`
     - `bible-dot-com`
     - `bible-hub`
+    - `oremus`
     - A function which takes an `ol-bible-reference` structure
  - `ol-bible-latex-export-type`, what sort of export format should be used for LaTeX.
  Options include:

@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.0.0
+;; Version: 1.1.0
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -59,6 +59,7 @@
 ;;    - `biblegateway'
 ;;    - `bible-dot-com'
 ;;    - `bible-hub'
+;;    - `oremus'
 ;;    - A function which takes an `ol-bible-reference' structure
 ;;
 ;; - `ol-bible-latex-export-type', what sort of export format should
@@ -142,11 +143,13 @@ Available options are:
  - `biblegateway'
  - `bible-dot-com'
  - `bible-hub'
+ - `oremus'
  - A custom function which takes an `ol-bible-reference' struct."
   :group 'ol-bible
   :type '(choice (const :tag "BibleGateway" biblegateway)
                  (const :tag "Bible.Com" bible-dot-com)
                  (const :tag "Bible Hub" bible-hub)
+                 (const :tag "oremus" oremus)
                  (function :tag "Custom URL Function")))
 
 (defcustom ol-bible-viewer (cond
@@ -547,6 +550,18 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
        (format "https://biblehub.com/%s/%d.htm"
                (downcase (ol-bible-reference-book reference))
                (or (ol-bible-reference-start-chapter reference) 1))))
+    (`oremus
+     (let ((version (or (ol-bible-reference-version reference) "NRSV")))
+       (format "https://bible.oremus.org/?version=%s&passage=%s"
+               version
+               (let ((ol-bible-description-format (cons "." "-"))
+                     (new-reference (make-ol-bible-reference
+                                     :book (ol-bible-reference-book reference)
+                                     :start-chapter (ol-bible-reference-start-chapter reference)
+                                     :start-verse (ol-bible-reference-start-verse reference)
+                                     :end-chapter (ol-bible-reference-end-chapter reference)
+                                     :end-verse (ol-bible-reference-end-verse reference))))
+                 (url-encode-url (ol-bible-format-reference new-reference))))))
     (`(functionp ,ol-bible-http-provider)
      (funcall ol-bible-http-provider reference))))
 
