@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.3.1
+;; Version: 1.3.2
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -607,7 +607,11 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
   "Export Bible link PATH, given DESCRIPTION to BACKEND."
   (let* ((reference (ol-bible-parse path))
          (description (or description
-                          (ol-bible-format-reference reference))))
+                          (let ((ol-bible-description-format (if (and (eq backend 'html)
+                                                                      (string= "--" (cdr ol-bible-description-format)))
+                                                                 (cons (car ol-bible-description-format) "&ndash;")
+                                                               ol-bible-description-format)))
+                            (ol-bible-format-reference reference)))))
     (pcase backend
       (`html (format "<a target=\"_blank\" href=\"%s\">%s</a>"
                      (ol-bible--to-link reference)
