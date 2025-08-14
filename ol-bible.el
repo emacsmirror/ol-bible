@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.1.0
+;; Version: 1.2.0
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -80,8 +80,12 @@
 ;;   - `link' will use a link from `ol-bible-http-provider' and
 ;;     `browse-url'
 ;;   - A function which takes an `ol-bible-reference' structure.
+;;
 ;; - `ol-bible-description-format' provides the verse and range
 ;;   separators used for automatically generated references.
+;;
+;; - `ol-bible-display-formatted-references' can be used to disable
+;;   generation of preview overlays.
 ;;
 ;;; The `ol-bible-reference' Structure
 ;;
@@ -167,6 +171,14 @@ Available options are:
   :type '(choice (const :tag "Bible Mode" bible-mode) ;bible-open
                  (const :tag "Link" link)
                  (function :tag "Custom Function")))
+
+(defcustom ol-bible-display-formatted-references t
+  "Should overlays be generated for Bible links?
+
+If non-nil (default) pretty references will be generated for Bible
+links."
+  :group 'ol-bible-open
+  :type 'boolean)
 
 
 ;;; Data
@@ -660,12 +672,13 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 
 PATH is parsed as normal (using `ol-bible-parse'), and the formatting is
 done through `ol-bible-format-reference', which see."
-  (when-let* ((reference (condition-case-unless-debug _err
-                             (ol-bible-parse path)
-                           (t nil)))
-              (preview (ol-bible-format-reference reference)))
-    (overlay-put overlay 'display preview)
-    preview))
+  (when ol-bible-display-formatted-references
+    (when-let* ((reference (condition-case-unless-debug _err
+                               (ol-bible-parse path)
+                             (t nil)))
+                (preview (ol-bible-format-reference reference)))
+      (overlay-put overlay 'display preview)
+      preview)))
 
 
 ;;; Define Link

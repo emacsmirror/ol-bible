@@ -50,6 +50,7 @@ The following are examples of valid links:
    - `link` will use a link from `ol-bible-http-provider` and `browse-url`
    - A function which takes an `ol-bible-reference` structure.
  - `ol-bible-description-format` provides the verse and range separators used for automatically generated references.
+ - `ol-bible-display-formatted-references` can be used to disable generation of preview overlays.
 
 ## The `ol-bible-reference` Structure
 
