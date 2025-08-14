@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.3.0
+;; Version: 1.3.1
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -540,7 +540,8 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
   (pcase ol-bible-http-provider
     (`biblegateway
      (format "https://www.biblegateway.com/passage/?search=%s%s"
-             (let ((new-reference (make-ol-bible-reference
+             (let ((ol-bible-description-format (cons ":" "-"))
+                   (new-reference (make-ol-bible-reference
                                    :book (ol-bible-reference-book reference)
                                    :start-chapter (ol-bible-reference-start-chapter reference)
                                    :start-verse (ol-bible-reference-start-verse reference)
@@ -552,7 +553,8 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
                "")))
     (`bible-dot-com
      (format "https://www.bible.com/search/bible?query=%s"
-             (let ((new-reference (make-ol-bible-reference
+             (let ((ol-bible-description-format (cons ":" "-"))
+                   (new-reference (make-ol-bible-reference
                                    :book (ol-bible-reference-book reference)
                                    :start-chapter (ol-bible-reference-start-chapter reference)
                                    :start-verse (ol-bible-reference-start-verse reference)
