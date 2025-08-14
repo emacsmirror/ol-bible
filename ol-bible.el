@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.2.0
+;; Version: 1.3.0
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -75,8 +75,9 @@
 ;;     textual reference.
 ;;
 ;; - `ol-bible-viewer', the method that should be used to activate
-;;   links.  There are three possibilities:
+;;   links.  There are four possibilities:
 ;;   - `bible-mode' will use `bible-mode' to open the passage.
+;;   - `oremus' will open an oremus link with `eww'.
 ;;   - `link' will use a link from `ol-bible-http-provider' and
 ;;     `browse-url'
 ;;   - A function which takes an `ol-bible-reference' structure.
@@ -164,11 +165,13 @@ Available options are:
 Available options are:
 
  - `bible-mode' which uses the `bible-mode' package.
+ - `oremus' will use `eww' and a URL generated for `oremus'.
  - `link' which will use `browse-url' and your preferred
    `ol-bible-http-provider' (which see).
  - A custom function which takes an `ol-bible-reference' struct."
   :group 'ol-bible
   :type '(choice (const :tag "Bible Mode" bible-mode) ;bible-open
+                 (const :tag "oremus" oremus)
                  (const :tag "Link" link)
                  (function :tag "Custom Function")))
 
@@ -523,6 +526,9 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
               (book-chapter (bible-mode--get-book-global-chapter (nth 0 chapter-data)))
               (chapter (if book-chapter (ol-bible-reference-start-chapter reference))))
          (bible-open (+ book-chapter chapter) (or (ol-bible-reference-start-verse reference) 1))))
+      ('oremus
+       (let ((ol-bible-http-provider 'oremus))
+         (eww (ol-bible--to-link reference))))
       ('link (browse-url (ol-bible--to-link reference)))
       (`(functionp ,ol-bible-viewer) (funcall ol-bible-viewer reference)))))
 
