@@ -514,8 +514,8 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
 ;;; Open
 
 (defvar bible-mode-book-chapters)
-(declare-function 'bible-mode--get-book-global-chapter "bible-mode.el")
-(declare-function 'bible-open "bible-mode.el")
+(declare-function bible-mode--get-book-global-chapter "bible-mode.el")
+(declare-function bible-open "bible-mode.el")
 
 (defun ol-bible-open (bible-ref _)
   "Open BIBLE-REF at point, using `ol-bible-viewer' settings."
