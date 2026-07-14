@@ -7,7 +7,7 @@ SPDX-License-Identifier: GFDL-1.3-or-later
 # `ol-bible` [![Not Yet on MELPA](https://melpa.org/packages/ol-bible-badge.svg)](https://melpa.org/#/ol-bible) [![REUSE status](https://api.reuse.software/badge/git.sr.ht/~swflint/ol-bible)](https://api.reuse.software/info/git.sr.ht/~swflint/ol-bible)
 
 This package provides yet another implementation of linking to the Bible from Org.
-In particular, it is designed around multiple export options (including LaTeX's bibleref (https://ctan.org/pkg/bibleref)), and can generate links to several major Bible websites.
+In particular, it is designed around multiple export options (including LaTeX's [bibleref](https://ctan.org/pkg/bibleref)), and can generate links to several major Bible websites.
 Additionally, it can integrate with several in-Emacs Bible applications to open passages within Emacs.
 
 Specific features include:
