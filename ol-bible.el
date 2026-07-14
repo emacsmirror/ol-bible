@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.3.2
+;; Version: 1.3.3
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -377,7 +377,7 @@ nullity are considered acceptable:
   version)
 
 (defconst ol-bible-reference-regexp
-  (rx (group-n 1 (+ alpha))
+  (rx (group-n 1 (and (? (+ num) space) (+ alpha)))
       (? (and ?/ (or (and (group-n 2 (+ digit))
                           ?:
                           (group-n 3 (+ digit))
