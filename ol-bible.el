@@ -6,7 +6,7 @@
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 ;; Homepage: https://git.sr.ht/~swflint/ol-bible
 ;; Package-Requires: ((emacs "27.1"))
-;; Version: 1.3.3
+;; Version: 1.4.0
 ;; Keywords: convenience, outlines
 
 ;; This program is free software; you can redistribute it and/or modify
@@ -80,6 +80,8 @@
 ;;   - `oremus' will open an oremus link with `eww'.
 ;;   - `link' will use a link from `ol-bible-http-provider' and
 ;;     `browse-url'
+;;   - `ol-bible-viewer-xiphos' which uses `xiphos-nav' to navigate the
+;;     current Xiphos session to the start of the reference
 ;;   - A function which takes an `ol-bible-reference' structure.
 ;;
 ;; - `ol-bible-description-format' provides the verse and range
@@ -168,12 +170,20 @@ Available options are:
  - `oremus' will use `eww' and a URL generated for `oremus'.
  - `link' which will use `browse-url' and your preferred
    `ol-bible-http-provider' (which see).
+ - `ol-bible-viewer-xiphos' which uses `xiphos-nav' to navigate the
+   current Xiphos session to the start of the reference.
  - A custom function which takes an `ol-bible-reference' struct."
   :group 'ol-bible
   :type '(choice (const :tag "Bible Mode" bible-mode) ;bible-open
                  (const :tag "oremus" oremus)
                  (const :tag "Link" link)
+                 (function-item :tag "Xiphos Link" ol-bible-open-xiphos)
                  (function :tag "Custom Function")))
+
+(defcustom ol-bible-protocol-default-translation "NASB"
+  "Default translation to use for generating sword:// links."
+  :group 'ol-bible
+  :type 'string)
 
 (defcustom ol-bible-display-formatted-references t
   "Should overlays be generated for Bible links?
@@ -338,6 +348,32 @@ This data includes the Deuterocanon and Apocrypha, and is based on ESV-
     ("Rv" . "Revelation")
     ("Rev" . "Revelation"))
   "A-list of abbreviations for books of the Bible.")
+
+(defconst ol-bible-osis-abbrevs
+  '(("Genesis" . "Gen") ("Exodus" . "Exod") ("Leviticus" . "Lev") ("Numbers" . "Num")
+    ("Deuteronomy" . "Deut") ("Joshua" . "Josh") ("Judges" . "Judg") ("Ruth" . "Ruth")
+    ("1 Samuel" . "1Sam") ("2 Samuel" . "2Sam") ("1 Kings" . "1Kgs") ("2 Kings" . "2Kgs")
+    ("1 Chronicles" . "1Chr") ("2 Chronicles" . "2Chr") ("Ezra" . "Ezra") ("Nehemiah" . "Neh")
+    ("Esther" . "Esth") ("Job" . "Job") ("Psalms" . "Ps") ("Proverbs" . "Prov") ("Ecclesiastes" . "Eccl")
+    ("Song of Solomon" . "Song") ("Isaiah" . "Isa") ("Jeremiah" . "Jer") ("Lamentations" . "Lam")
+    ("Ezekiel" . "Ezek") ("Daniel" . "Dan") ("Hosea" . "Hos") ("Joel" . "Joel") ("Amos" . "Amos")
+    ("Obadiah" . "Obad") ("Jonah" . "Jonah") ("Micah" . "Mic") ("Nahum" . "Nah")
+    ("Habakkuk" . "Hab") ("Zephaniah" . "Zeph") ("Haggai" . "Hag") ("Zechariah" . "Zech")
+    ("Malachi" . "Mal") ("Matthew" . "Matt") ("Mark" . "Mark") ("Luke" . "Luke")
+    ("John" . "John") ("Acts" . "Acts") ("Romans" . "Rom") ("1 Corinthians" . "1Cor")
+    ("2 Corinthians" . "2Cor") ("Galatians" . "Gal") ("Ephesians" . "Eph") ("Philippians" . "Phil")
+    ("Colossians" . "Col") ("1 Thessalonians" . "1Thess") ("2 Thessalonians" . "2Thess")
+    ("1 Timothy" . "1Tim") ("2 Timothy" . "2Tim") ("Titus" . "Titus") ("Philemon" . "Phlm")
+    ("Hebrews" . "Heb") ("James" . "Jas") ("1 Peter" . "1Pet") ("2 Peter" . "2Pet")
+    ("1 John" . "1John") ("2 John" . "2John") ("3 John" . "3John") ("Jude" . "Jude")
+    ("Revelation" . "Rev") ("Tobit" . "Tob") ("Judith" . "Jdt") ("Greek Esther" . "EsthGr")
+    ("Additions to Esther" . "AddEsth") ("Wisdom" . "Wis") ("Sirach" . "SirP") ("Sirach" . "Sir")
+    ("Baruch" . "Bar") ("Letter of Jeremiah" . "EpJer") ("Greek Daniel" . "DanGr")
+    ("AddDan" . "Additions to Daniel") ("Prayer of Azariah" . "PrAzar") ("Susanna" . "Sus")
+    ("Bel and the Dragon" . "Bel") ("1 Maccabees" . "1Macc") ("2 Maccabees" . "2Macc")
+    ("3 Maccabees" . "3Macc") ("4 Maccabees" . "4Macc") ("Prayer of Manasseh" . "PrMan")
+    ("1 Esdras" . "1Esd") ("2 Esdras" . "2Esd") ("Psalm 151" . "AddPs"))
+  "Alist of book names to OSIS abbrevs.")
 
 
 ;;; Parse/Format References
@@ -531,6 +567,22 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
          (eww (ol-bible--to-link reference))))
       ('link (browse-url (ol-bible--to-link reference)))
       ((pred functionp) (funcall ol-bible-viewer reference)))))
+
+;;; Xiphos Integration
+(defun ol-bible-open-xiphos (reference)
+  "Open REFERENCE in Xiphos.
+
+This requires the presence of Xiphos and the `xiphos-nav' command."
+  (let ((link (ol-bible-sword-proto-link reference)))
+    (call-process "xiphos-nav" nil nil nil link)))
+
+(defun ol-bible-sword-proto-link (reference)
+  "Construct a sword:// protocol link for REFERENCE."
+  (format "sword://%s/%s.%d.%d"
+          (or (ol-bible-reference-version reference) ol-bible-protocol-default-translation)
+          (cdr (assoc (ol-bible-reference-book reference) ol-bible-osis-abbrevs))
+          (or (ol-bible-reference-start-chapter reference) 1)
+          (or (ol-bible-reference-start-verse reference) 1)))
 
 
 ;;; Export
