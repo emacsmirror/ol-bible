@@ -530,7 +530,7 @@ When AS-LINK is non-nil, produce an un-abbreviated human description."
        (let ((ol-bible-http-provider 'oremus))
          (eww (ol-bible--to-link reference))))
       ('link (browse-url (ol-bible--to-link reference)))
-      (`(functionp ,ol-bible-viewer) (funcall ol-bible-viewer reference)))))
+      ((pred functionp) (funcall ol-bible-viewer reference)))))
 
 
 ;;; Export
